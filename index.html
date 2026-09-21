@@ -661,7 +661,6 @@ body.dark-mode .online-counter {
     border-bottom-color: #050505;
 }
 
-/* Scale the whole site up on large/high-resolution displays. */
 @media (min-width: 1600px) {
     .site {
         zoom: 1.15;
@@ -3072,7 +3071,6 @@ async function loadBackgroundObjects() {
             scheduleNextBackgroundObject(true);
         }
     } catch (error) {
-        // Decorative effect only. If GitHub cannot be reached, the site still works normally.
     }
 }
 
@@ -3083,7 +3081,6 @@ function scheduleNextBackgroundObject(first = false) {
         clearTimeout(backgroundObjectTimer);
     }
 
-    // Keep the background objects rare: one every 30 to 60 seconds.
     const delay = 30000 + Math.random() * 30000;
 
     backgroundObjectTimer = setTimeout(() => {
@@ -3106,19 +3103,13 @@ function spawnBackgroundObject() {
     image.draggable = false;
     image.style.imageRendering = "pixelated";
 
-    // Start very close to the tunnel's vanishing point, well behind the main
-    // website window. The object is already moving while hidden there, then
-    // naturally emerges from the left/right edge of the UI and continues
-    // toward the matching lower corner.
     const side = Math.random() < 0.5 ? -1 : 1;
     const sideSpread = 0.92 + Math.random() * 0.12;
     const downSpread = 0.72 + Math.random() * 0.14;
-    // Begin even closer to the actual center so the website fully hides the spawn.
     const startDepth = 0.025 + Math.random() * 0.035;
     const endDepth = 1.42 + Math.random() * 0.18;
     const startSize = 7 + Math.random() * 7;
     const endSize = 400 + Math.random() * 260;
-    // Slightly faster than before, but still slow enough to recognize the object.
     const duration = 7000 + Math.random() * 1900;
     const startTime = performance.now();
 
@@ -3130,9 +3121,6 @@ function spawnBackgroundObject() {
         const rawT = (now - startTime) / duration;
         const t = Math.min(1, rawT);
 
-        // Perspective growth accelerates toward the viewer instead of moving
-        // at a flat 2D speed. Once it reaches its intended full size, keep
-        // pushing it outward until the entire image has physically left screen.
         const perspectiveT = (Math.exp(t * 2.15) - 1) / (Math.exp(2.15) - 1);
         const extraTravel = Math.max(0, rawT - 1);
         const depth = startDepth + (endDepth - startDepth) * perspectiveT + extraTravel * 1.2;
@@ -3140,8 +3128,6 @@ function spawnBackgroundObject() {
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
         const vanishX = viewportWidth * 0.5;
-        // Start higher so it emerges along the upper part of the tunnel rays
-        // instead of appearing too low beside the website.
         const vanishY = viewportHeight * 0.30;
 
         const rayX = side * viewportWidth * 0.50 * sideSpread;
@@ -3156,16 +3142,12 @@ function spawnBackgroundObject() {
             : 1;
         const height = Math.max(1, Math.round(width * ratio));
 
-        // Integer positions and dimensions keep scaled PNGs/GIFs nearest-neighbor
-        // instead of letting fractional CSS pixels blur them.
         image.style.transform = "none";
         image.style.width = width + "px";
         image.style.height = height + "px";
         image.style.left = Math.round(centerX - width / 2) + "px";
         image.style.top = Math.round(centerY - height / 2) + "px";
 
-        // Never fade. It stays fully opaque until the whole object has actually
-        // travelled beyond a side or the bottom edge of the viewport.
         image.style.opacity = "1";
 
         const fullyPastSide = side < 0
@@ -3180,9 +3162,6 @@ function spawnBackgroundObject() {
         }
     }
 
-    // naturalWidth/naturalHeight are needed to keep the original aspect ratio.
-    // Start as soon as the browser knows them, but don't let a broken decorative
-    // file affect the rest of the website.
     if (image.complete && image.naturalWidth > 0) {
         requestAnimationFrame(animate);
     } else {
@@ -3191,7 +3170,6 @@ function spawnBackgroundObject() {
     }
 }
 
-// Stop spending animation work while the tab is hidden, then resume naturally.
 document.addEventListener("visibilitychange", () => {
     backgroundObjectRunning = !document.hidden;
 
