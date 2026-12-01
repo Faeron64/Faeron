@@ -197,7 +197,8 @@ body {
 .header-settings {
     position: absolute;
     right: 10px;
-    top: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 108px;
     display: grid;
     gap: 6px;
@@ -705,7 +706,6 @@ body.dark-mode .online-counter {
     }
 
     .header-settings {
-        top: 7px;
         right: 7px;
         width: 92px;
         gap: 4px;
@@ -1244,6 +1244,49 @@ body.dark-mode .paint98-dialog-title {
     }
 }
 
+
+/* FAN ART VIEWER */
+.fanart-item img,
+.sneakpeak-item img {
+    cursor: zoom-in;
+}
+
+.art-zoom-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.25s ease;
+    cursor: zoom-out;
+}
+
+.art-zoom-backdrop.open {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.art-zoom-image {
+    position: fixed;
+    z-index: 1001;
+    margin: 0;
+    max-width: none;
+    background: #ffffff;
+    border: 1px solid #555555;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease, box-shadow 0.25s ease;
+    cursor: zoom-out;
+}
+
+.art-zoom-image.open {
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .art-zoom-backdrop,
+    .art-zoom-image {
+        transition: none;
+    }
+}
+
 </style>
 </head>
 
@@ -1269,15 +1312,12 @@ body.dark-mode .paint98-dialog-title {
 
         <div class="header-center">
             <h1>Faeron's Homepage</h1>
-            <div class="header-subtitle">My games, projects, fan art and links.</div>
+            <div class="header-subtitle">games, fan art and way too many top hats</div>
         </div>
 
         <div class="header-settings">
             <button id="dark-mode-toggle" class="dark-mode-toggle" type="button" onclick="toggleDarkMode()">
                 Dark Mode
-            </button>
-            <button id="background-color-toggle" class="background-color-toggle" type="button" onclick="toggleBackgroundColors()">
-                BG Colors: On
             </button>
         </div>
     </div>
@@ -1295,7 +1335,7 @@ body.dark-mode .paint98-dialog-title {
         <h2>About Me</h2>
 
         <div class="welcome-box">
-            <div id="aboutme-text">Loading about me...</div>
+            <div id="aboutme-text">...</div>
         </div>
 
         <div class="social-grid home-socials">
@@ -1461,7 +1501,7 @@ body.dark-mode .paint98-dialog-title {
         <h2>Music</h2>
 
         <div class="music-empty">
-            Nothing here yet!.
+            Nothing here yet!
         </div>
     </div>
 
@@ -1511,7 +1551,7 @@ body.dark-mode .paint98-dialog-title {
             </a>
 
             <a class="social-card" href="https://www.roblox.com/users/417428886/profile" target="_blank">
-                <img class="social-icon" loading="lazy" decoding="async" src="https://www.freepnglogos.com/uploads/roblox-logo/roblox-vector-iowntreese-deviantart-13.png" alt="">
+                <img class="social-icon" loading="lazy" decoding="async" src="Assets/roblox.png" alt="">
                 <div>
                     <div class="social-title">ROBLOX</div>
                     <div class="social-subtitle">F4ER0N</div>
@@ -1519,7 +1559,7 @@ body.dark-mode .paint98-dialog-title {
             </a>
 
             <a class="social-card" href="https://polytoria.com/u/Faeron" target="_blank">
-                <img class="social-icon" loading="lazy" decoding="async" src="https://static.wikia.nocookie.net/polytoria/images/c/c7/Polytoriaicon.png/revision/latest/scale-to-width-down/250?cb=20250718154023" alt="">
+                <img class="social-icon" loading="lazy" decoding="async" src="Assets/polytoria.png" alt="">
                 <div>
                     <div class="social-title">Polytoria</div>
                     <div class="social-subtitle">Faeron</div>
@@ -1539,7 +1579,7 @@ body.dark-mode .paint98-dialog-title {
 
     <div class="online-counter" title="Website visitor counter">
         <span id="counter-slot"></span>
-        <span id="last-updated" class="last-updated">Last updated...</span>
+        <span id="last-updated" class="last-updated"></span>
     </div>
 
 </div>
@@ -2819,43 +2859,12 @@ const tabBackgroundTints = {
     socials: "rgba(220, 190, 255, 0.24)"
 };
 
-let currentPageName = "home";
-let backgroundColorsEnabled = localStorage.getItem("faeron-bg-colors") !== "off";
-
-function updateBackgroundColorButton() {
-    const button = document.getElementById("background-color-toggle");
-    if (!button) return;
-
-    button.textContent = backgroundColorsEnabled
-        ? "BG Colors: On"
-        : "BG Colors: Off";
-}
-
 function setBackgroundTint(pageName) {
     const tint = document.getElementById("background-tint");
     if (!tint) return;
 
-    currentPageName = pageName;
-
-    if (!backgroundColorsEnabled) {
-        tint.style.backgroundColor = "rgba(255, 255, 255, 0)";
-        return;
-    }
-
     tint.style.backgroundColor =
         tabBackgroundTints[pageName] || tabBackgroundTints.home;
-}
-
-function toggleBackgroundColors() {
-    backgroundColorsEnabled = !backgroundColorsEnabled;
-
-    localStorage.setItem(
-        "faeron-bg-colors",
-        backgroundColorsEnabled ? "on" : "off"
-    );
-
-    updateBackgroundColorButton();
-    setBackgroundTint(currentPageName);
 }
 
 function openPage(pageName, button) {
@@ -2874,7 +2883,6 @@ function openPage(pageName, button) {
     loadTabContent(pageName);
 }
 
-updateBackgroundColorButton();
 setBackgroundTint("home");
 
 function updateDarkModeButton() {
@@ -2941,48 +2949,20 @@ async function loadAboutMe() {
 
         aboutMe.textContent = await response.text();
     } catch (error) {
-        aboutMe.textContent = "Could not load aboutme.txt.";
+        aboutMe.textContent = "my about me got lost somewhere. try refreshing?";
     }
 }
 
 loadAboutMe();
 
 
-function formatTimeAgo(date) {
-    const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-
-    if (seconds < 60) return "just now";
-
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return minutes === 1 ? "1 minute ago" : minutes + " minutes ago";
-
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return hours === 1 ? "1 hour ago" : hours + " hours ago";
-
-    const days = Math.floor(hours / 24);
-    if (days < 30) return days === 1 ? "1 day ago" : days + " days ago";
-
-    const months = Math.floor(days / 30);
-    if (months < 12) return months === 1 ? "1 month ago" : months + " months ago";
-
-    const years = Math.floor(days / 365);
-    return years === 1 ? "1 year ago" : years + " years ago";
-}
-
-let lastUpdatedDate = null;
-
-function refreshLastUpdatedText() {
+function showLastUpdated(date) {
     const label = document.getElementById("last-updated");
-    if (!label || !lastUpdatedDate) return;
+    if (!label) return;
 
-    const dateText = lastUpdatedDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-    });
-
+    const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
     label.textContent =
-        "Last updated " + formatTimeAgo(lastUpdatedDate) + " (" + dateText + ")";
+        "last updated: " + months[date.getMonth()] + " " + date.getDate() + ", " + date.getFullYear();
 }
 
 async function loadLastUpdated() {
@@ -3004,12 +2984,9 @@ async function loadLastUpdated() {
             throw new Error("No commit date found.");
         }
 
-        lastUpdatedDate = new Date(dateString);
-        refreshLastUpdatedText();
-
-        setInterval(refreshLastUpdatedText, 60000);
+        showLastUpdated(new Date(dateString));
     } catch (error) {
-        label.textContent = "Last updated recently";
+        label.textContent = "last updated: recently";
     }
 }
 
@@ -3220,7 +3197,7 @@ async function loadFanArt() {
         grid.innerHTML = "";
 
         if (images.length === 0) {
-            grid.innerHTML = "<p>No fan art uploaded yet!</p>";
+            grid.innerHTML = "<p>no fan art yet... draw me something?</p>";
             return;
         }
 
@@ -3229,7 +3206,7 @@ async function loadFanArt() {
         });
 
     } catch (error) {
-        grid.innerHTML = "<p>Could not load fan art.</p>";
+        grid.innerHTML = "<p>the fan art didn't load :( try refreshing</p>";
     }
 }
 
@@ -3253,7 +3230,7 @@ async function loadSneakPeaks() {
         grid.innerHTML = "";
 
         if (images.length === 0) {
-            grid.innerHTML = "<p>No sneak peeks uploaded yet!</p>";
+            grid.innerHTML = "<p>nothing to peek at yet!</p>";
             return;
         }
 
@@ -3262,7 +3239,7 @@ async function loadSneakPeaks() {
         });
 
     } catch (error) {
-        grid.innerHTML = "<p>Could not load sneak peeks.</p>";
+        grid.innerHTML = "<p>the sneak peeks didn't load :( try refreshing</p>";
     }
 }
 
@@ -3406,6 +3383,110 @@ function loadVisitorCounter() {
     counter.setAttribute("src", "https://gnrcounter.com/counter.php?accId=6be8dca6ad58f12fbf6afd511c93d004");
     addScript(counter);
 }
+
+// Fan art viewer: click a picture and it grows into the middle of the screen.
+// Click anywhere (or press Esc, or scroll) and it shrinks back into its spot.
+let artZoom = null;
+
+function setZoomRect(element, rect) {
+    element.style.left = rect.left + "px";
+    element.style.top = rect.top + "px";
+    element.style.width = rect.width + "px";
+    element.style.height = rect.height + "px";
+}
+
+function openArtZoom(source) {
+    if (artZoom || !source.naturalWidth) return;
+
+    const startRect = source.getBoundingClientRect();
+    const naturalWidth = source.naturalWidth;
+    const naturalHeight = source.naturalHeight;
+
+    const maxWidth = window.innerWidth * 0.9;
+    const maxHeight = window.innerHeight * 0.88;
+    let scale = Math.min(maxWidth / naturalWidth, maxHeight / naturalHeight, 2);
+    scale = Math.max(scale, Math.min(startRect.width / naturalWidth, maxWidth / naturalWidth));
+
+    const width = Math.round(naturalWidth * scale);
+    const height = Math.round(naturalHeight * scale);
+    const endRect = {
+        left: Math.round((window.innerWidth - width) / 2),
+        top: Math.round((window.innerHeight - height) / 2),
+        width: width,
+        height: height
+    };
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "art-zoom-backdrop";
+
+    const big = document.createElement("img");
+    big.className = "art-zoom-image";
+    big.src = source.currentSrc || source.src;
+    big.alt = source.alt;
+    big.draggable = false;
+    if (scale > 1.5) big.style.imageRendering = "pixelated";
+    setZoomRect(big, startRect);
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(big);
+    source.style.visibility = "hidden";
+
+    artZoom = { source: source, big: big, backdrop: backdrop, closing: false, scrollY: window.scrollY };
+
+    big.getBoundingClientRect();
+    requestAnimationFrame(() => {
+        backdrop.classList.add("open");
+        big.classList.add("open");
+        setZoomRect(big, endRect);
+    });
+
+    backdrop.addEventListener("click", closeArtZoom);
+    big.addEventListener("click", closeArtZoom);
+}
+
+function closeArtZoom() {
+    if (!artZoom || artZoom.closing) return;
+
+    const zoom = artZoom;
+    zoom.closing = true;
+
+    zoom.backdrop.classList.remove("open");
+    zoom.big.classList.remove("open");
+    setZoomRect(zoom.big, zoom.source.getBoundingClientRect());
+
+    let finished = false;
+    function finish() {
+        if (finished) return;
+        finished = true;
+        zoom.source.style.visibility = "";
+        zoom.big.remove();
+        zoom.backdrop.remove();
+        if (artZoom === zoom) artZoom = null;
+    }
+
+    zoom.big.addEventListener("transitionend", finish, { once: true });
+    setTimeout(finish, 400);
+}
+
+["fanart-grid", "sneakpeaks-grid"].forEach(id => {
+    const grid = document.getElementById(id);
+    if (!grid) return;
+
+    grid.addEventListener("click", event => {
+        if (event.target.tagName === "IMG") {
+            openArtZoom(event.target);
+        }
+    });
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeArtZoom();
+});
+
+window.addEventListener("scroll", () => {
+    if (artZoom && Math.abs(window.scrollY - artZoom.scrollY) > 60) closeArtZoom();
+}, { passive: true });
+window.addEventListener("resize", closeArtZoom);
 
 // Stuff that isn't needed for the first paint waits until the page has loaded.
 function afterPageLoad() {
